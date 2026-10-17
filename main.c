@@ -4,8 +4,50 @@
 #include <string.h>
 #include <math.h>
 #include <time.h>
+#include <stdarg.h>
+#include <sys/stat.h>
+#include <sys/types.h>
 
 #include "jogovelha.h"
+
+#ifdef _WIN32
+    #include <windows.h>
+    #include <direct.h>
+    #include <conio.h>
+    #define LIMPA_TELA "cls"
+    #define CRIA_PASTA(p) _mkdir(p)
+    
+    static int printf_utf8(const char *fmt, ...) {
+        char buf[8192];
+        wchar_t wbuf[8192];
+        va_list ap;
+        va_start(ap, fmt);
+        int n = vsnprintf(buf, sizeof(buf), fmt, ap);
+        va_end(ap);
+        if (n < 0) return n;
+        if (n >= (int)sizeof(buf)) n = (int)sizeof(buf) - 1;
+
+        HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
+        DWORD modo;
+        if (GetConsoleMode(h, &modo)) {
+            int len = MultiByteToWideChar(CP_UTF8, 0, buf, n, wbuf, 8192);
+            DWORD escritos;
+            WriteConsoleW(h, wbuf, len, &escritos, NULL);
+        } else {
+            fwrite(buf, 1, n, stdout);
+        }
+        return n;
+    }
+    #define printf printf_utf8
+#else
+    #include <unistd.h>
+    #include <termios.h>
+    #define LIMPA_TELA "clear"
+    #define CRIA_PASTA(p) mkdir(p, 0755)
+#endif
+
+#define SALVA_CURSOR      "\033" "7"
+#define RESTAURA_CURSOR   "\033" "8"
 
 struct Historco {
     char vencedor[10];
@@ -18,14 +60,30 @@ typedef struct Historco Historco;
 
 int main() {
     srand(time(NULL));
-    setlocale(LC_ALL, "Portuguese");
+#ifdef _WIN32
+    /* Windows: saida em UTF-8 e sequencias ANSI (cores/cursor) ativadas */
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+    {
+        HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
+        DWORD modo = 0;
+        if (GetConsoleMode(h, &modo))
+            SetConsoleMode(h, modo | 0x0004); /* ENABLE_VIRTUAL_TERMINAL_PROCESSING */
+    }
+#else
+    setlocale(LC_ALL, "pt_BR.UTF-8");
+#endif
 
-    char vez, posicao, novamente, VezJogador1, NumUsuario, c, MelhorDe, tipoHitorico;
+    CRIA_PASTA("dados");
+    CRIA_PASTA("dados/partida");
+
+    char vez, posicao, novamente, VezJogador1, NumUsuario, MelhorDe, tipoHitorico;
+    int c;
     char usuario[10], jogadores[3][10], velha[9], HistoricoUsuario[2][10];
     char ptsX = 0, ptsO = 0, qtdUsuarios = 0;
     char menu = '1';
     char NovoJogador[50] = "user";
-    int disponivel, jogadas, vitoria, i, j, k, dado[2], tam, qtdPartidas, qtdHistorico;
+    int disponivel, jogadas, vitoria, i, j, k = 0, dado[2], tam, qtdPartidas, qtdHistorico;
     Historco Jogadores;
     char NomeArquivo[50];
     FILE *f;
@@ -60,7 +118,7 @@ int main() {
                     if (voltarMenu)
                         break;
 
-                    printf("\033[u");
+                    printf(RESTAURA_CURSOR);
 
                     NumUsuario = getchar();
                     if (NumUsuario == '\n')
@@ -68,7 +126,7 @@ int main() {
                     else
                         limpaBuffer();
 
-                    system("cls");
+                    system(LIMPA_TELA);
 
                     if (NumUsuario == 'V' || NumUsuario == 'v') {
                         voltarMenu = 1;
@@ -90,27 +148,24 @@ int main() {
 
             MelhorDe = '1';
             do {
-                setlocale(LC_ALL, "Portuguese");
                 if (!(MelhorDe >= '1' && MelhorDe <= '3'))
-                    printf("%55sInvalido!\n", "");
+                    printf("%55sInv\xC3\xA1""lido!\n", "");
 
-                printf("%36sEscolha uma opção da quantidade de partida: \033[s\n\n", "");
-                setlocale(LC_ALL, "C");
-                printf("%49sÚÄÄÄ¿ ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿\n", "");
-                printf("%49s³ 1 ³-³  Melhor de 3  ³\n", "");
-                printf("%49sÀÄÄÄÙ ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ\n", "");
-                printf("%49sÚÄÄÄ¿ ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿\n", "");
-                printf("%49s³ 2 ³-³  Melhor de 5  ³\n", "");
-                printf("%49sÀÄÄÄÙ ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ\n", "");
-                printf("%49sÚÄÄÄ¿ ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿\n", "");
-                printf("%49s³ 3 ³-³  Melhor de 7  ³\n", "");
-                printf("%49sÀÄÄÄÙ ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ\n", "");
-                printf("%49sÚÄÄÄ¿ ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿\n", "");
-                printf("%49s³ V ³-³  Voltar menu  ³\n", "");
-                printf("%49sÀÄÄÄÙ ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ\n", "");
-                setlocale(LC_ALL, "Portuguese");
+                printf("%36sEscolha uma op\xC3\xA7\xC3\xA3""o da quantidade de partida: " SALVA_CURSOR "\n\n", "");
+                printf("%49s\xE2\x94\x8C\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x90"" \xE2\x94\x8C\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x90""\n", "");
+                printf("%49s\xE2\x94\x82"" 1 \xE2\x94\x82""-\xE2\x94\x82""  Melhor de 3  \xE2\x94\x82""\n", "");
+                printf("%49s\xE2\x94\x94\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x98"" \xE2\x94\x94\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x98""\n", "");
+                printf("%49s\xE2\x94\x8C\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x90"" \xE2\x94\x8C\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x90""\n", "");
+                printf("%49s\xE2\x94\x82"" 2 \xE2\x94\x82""-\xE2\x94\x82""  Melhor de 5  \xE2\x94\x82""\n", "");
+                printf("%49s\xE2\x94\x94\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x98"" \xE2\x94\x94\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x98""\n", "");
+                printf("%49s\xE2\x94\x8C\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x90"" \xE2\x94\x8C\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x90""\n", "");
+                printf("%49s\xE2\x94\x82"" 3 \xE2\x94\x82""-\xE2\x94\x82""  Melhor de 7  \xE2\x94\x82""\n", "");
+                printf("%49s\xE2\x94\x94\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x98"" \xE2\x94\x94\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x98""\n", "");
+                printf("%49s\xE2\x94\x8C\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x90"" \xE2\x94\x8C\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x90""\n", "");
+                printf("%49s\xE2\x94\x82"" V \xE2\x94\x82""-\xE2\x94\x82""  Voltar menu  \xE2\x94\x82""\n", "");
+                printf("%49s\xE2\x94\x94\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x98"" \xE2\x94\x94\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x98""\n", "");
 
-                printf("\033[u");
+                printf(RESTAURA_CURSOR);
 
                 MelhorDe = getchar();
                 if (MelhorDe == '\n')
@@ -118,7 +173,7 @@ int main() {
                 else
                     limpaBuffer();
 
-                system("cls");
+                system(LIMPA_TELA);
                 if (MelhorDe == 'V' || MelhorDe == 'v') {
                     voltarMenu = 1;
                     break;
@@ -139,16 +194,16 @@ int main() {
                     ImprimeInicial();
                     printf("\033[97m%*s\033[m gire o dado\n\n", (int)(54 + strlen(jogadores[j]) / 2), jogadores[j]);
                     printf("%37s", "");
-                    system("pause");
-                    system("cls");
+                    pausa();
+                    system(LIMPA_TELA);
 
                     dado[j] = rand() % 6 + 1;
 
                     ImprimeInicial();
                     printf("\033[97m%*s\033[m tirou %d no dado\n\n", (int)(52 + strlen(jogadores[j]) / 2), jogadores[j], dado[j]);
                     printf("%37s", "");
-                    system("pause");
-                    system("cls");
+                    pausa();
+                    system(LIMPA_TELA);
                 }
             } while (dado[0] == dado[1]);
 
@@ -156,7 +211,7 @@ int main() {
 
             do {
                 ImprimeInicial();
-                printf("\033[97m%*s\033[m pressione [X] ou [O] para começar: \n\n", (int)(43 + strlen(jogadores[2]) / 2), jogadores[2]);
+                printf("\033[97m%*s\033[m pressione [X] ou [O] para come\xC3\xA7""ar: \n\n", (int)(43 + strlen(jogadores[2]) / 2), jogadores[2]);
                 printf("%59s", "");
 
                 vez = getchar();
@@ -165,10 +220,10 @@ int main() {
                 else
                     limpaBuffer();
 
-                system("cls");
+                system(LIMPA_TELA);
 
                 if (vez != 'x' && vez != 'o' && vez != 'X' && vez != 'O')
-                    printf("%55sInvalido!\n", "");
+                    printf("%55sInv\xC3\xA1""lido!\n", "");
                 else if (vez == 'x' || vez == 'o')
                     vez -= 32;
 
@@ -191,18 +246,18 @@ int main() {
                         printf("\n\n\n");
                         ImprimeLayout(velha, sizeof(velha));
 
-                        printf("\n\n%41sÉ a vez de ", "");
+                        printf("\n\n%41s\xC3\x89"" a vez de ", "");
                         if (vez == 'X')
                             printf("\033[91m");
                         else
                             printf("\033[94m");
-                        printf("%s\033[m jogar, escolha a posição: \n", jogadores[2]);
-                        printf("%36sDisponíveis: ", "");
+                        printf("%s\033[m jogar, escolha a posi\xC3\xA7\xC3\xA3""o: \n", jogadores[2]);
+                        printf("%36sDispon\xC3\xAD""veis: ", "");
 
                         for (int i = 0; i < 9; i++)
                             if (velha[i] == '1' + i)
                                 printf("[%c] ", velha[i]);
-                        putchar('\n');
+                        printf("\n");
 
                         printf("\n%59s", "");
 
@@ -216,10 +271,10 @@ int main() {
                             if (velha[i] == posicao)
                                 disponivel++;
 
-                        system("cls");
+                        system(LIMPA_TELA);
 
                         if (posicao < '1' || posicao > '9' || !(disponivel))
-                            printf("%55sInvalido!\n", "");
+                            printf("%55sInv\xC3\xA1""lido!\n", "");
                         else
                             velha[posicao - '1'] = vez;
 
@@ -240,7 +295,7 @@ int main() {
                 } while (jogadas <= 9);
 
                 if (vitoria) {
-                    printf("%55sParabéns!\n", "");
+                    printf("%55sParab\xC3\xA9""ns!\n", "");
                     printf("%49s", "");
                     if (vez == 'X')
                         printf("\033[91m");
@@ -256,8 +311,8 @@ int main() {
                 imprimePlacar(ptsX, ptsO, jogadores[0], jogadores[1], VezJogador1);
 
                 printf("%37s", "");
-                system("pause");
-                system("cls");
+                pausa();
+                system(LIMPA_TELA);
 
                 if (vitoria) {
                     vez = (vez == 'X') ? 'O' : 'X';
@@ -272,25 +327,15 @@ int main() {
             tam = strlen(jogadores[0]);
 
             printf("\n\n\n\n\n\n\n\n");
-            printf("%49sParabéns \033[97m%s\033[0m, você ganhou!\n", "", (strcmp(jogadores[0], jogadores[2])) ? jogadores[0] : jogadores[1]);
+            printf("%49sParab\xC3\xA9""ns \033[97m%s\033[0m, voc\xC3\xAA"" ganhou!\n", "", (strcmp(jogadores[0], jogadores[2])) ? jogadores[0] : jogadores[1]);
             printf("%57sPLACAR FINAL\n", "");
-            setlocale(LC_ALL, "C");
-            printf("%50sÚÄÄÄÄÄÄÄÄÄÄÄÂ\033[s\n", "");
-            printf("%50s³ %*s%s%s%*s\033[0m ³\n", "", (tam % 2) ? (9 - tam) / 2 : (9 - tam) / 2 + 1, "", (vez == 'X') ? "\033[91m" : "\033[94m", jogadores[0], (9 - tam) / 2, "");
-            printf("%50sÃÄÄÄÄÄÄÄÄÄÄÄÅ\n", "");
-
-            tam = strlen(jogadores[1]);
-
-            printf("\033[uÄÄÄÄÄÄÄÄÄÄÄ¿");
-            printf("\033[u\033[1B %*s%s%s%*s\033[0m ³\n", (tam % 2) ? (9 - tam) / 2 : (9 - tam) / 2 + 1, "", (vez == 'O') ? "\033[91m" : "\033[94m", jogadores[1], (9 - tam) / 2, "");
-            printf("\033[u\033[2BÄÄÄÄÄÄÄÄÄÄÄ´\n");
-
-            printf("%50s³ %5d%4s ³ %5d%4s ³\n", "", (!strcmp(jogadores[0], jogadores[2])) ? ptsO : ptsX, "", (!strcmp(jogadores[0], jogadores[2])) ? ptsX : ptsO, "");
-            printf("%50sÀÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÙ\n\n\n", "");
+            imprimeCartao(jogadores[0], (VezJogador1 == 'X') ? "\033[91m" : "\033[94m", jogadores[1], (VezJogador1 == 'X') ? "\033[94m" : "\033[91m",
+                          (VezJogador1 == 'X') ? ptsX : ptsO, (VezJogador1 == 'X') ? ptsO : ptsX);
+            printf("\n\n");
 
             printf("%40s", "");
-            system("pause");
-            system("cls");
+            pausa();
+            system(LIMPA_TELA);
 
             snprintf(Jogadores.vencedor, sizeof(Jogadores.vencedor), "%s", (strcmp(jogadores[2], jogadores[0])) ? jogadores[0] : jogadores[1]);
             snprintf(Jogadores.perdedor, sizeof(Jogadores.perdedor), "%s", (strcmp(jogadores[2], jogadores[0])) ? jogadores[1] : jogadores[0]);
@@ -314,8 +359,8 @@ int main() {
         } else if (menu == '2') {
             do {
                 if (strlen(NovoJogador) > 9)
-                    printf("%42sO nome deve ter menos de 9 caractes!\n", "");
-                printf("%46sDigite o nome do novo usuário\n\n", "");
+                    printf("%42sO nome deve ter menos de 9 caracteres!\n", "");
+                printf("%46sDigite o nome do novo usu\xC3\xA1""rio\n\n", "");
                 printf("%55s", "");
                 fgets(NovoJogador, sizeof(NovoJogador), stdin);
 
@@ -323,7 +368,7 @@ int main() {
 
                 if (strlen(NovoJogador) > sizeof(NovoJogador))
                     limpaBuffer();
-                system("cls");
+                system(LIMPA_TELA);
             } while (strlen(NovoJogador) > 9 || strlen(NovoJogador) == 0);
 
             f = fopen("dados/usuarios.txt", "a+");
@@ -335,27 +380,24 @@ int main() {
         } else if (menu == '3') {
             tipoHitorico = '1';
             do {
-                setlocale(LC_ALL, "Portuguese");
                 if (tipoHitorico != '1' && tipoHitorico != '2')
-                    printf("%55sInvalido!\n", "");
+                    printf("%55sInv\xC3\xA1""lido!\n", "");
 
-                printf("%41sEscolha uma opição para ver o historio: \033[s\n\n", "");
-                setlocale(LC_ALL, "C");
-                printf("%50sÚÄÄÄ¿ ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿\n", "");
-                printf("%50s³ 1 ³-³ Personalizada ³\n", "");
-                printf("%50sÀÄÄÄÙ ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ\n", "");
-                printf("%50sÚÄÄÄ¿ ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿\n", "");
-                printf("%50s³ 2 ³-³    Pessoal    ³\n", "");
-                printf("%50sÀÄÄÄÙ ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ\n", "");
-                setlocale(LC_ALL, "Portuguese");
+                printf("%41sEscolha uma op\xC3\xA7\xC3\xA3""o para ver o hist\xC3\xB3""rico: " SALVA_CURSOR "\n\n", "");
+                printf("%50s\xE2\x94\x8C\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x90"" \xE2\x94\x8C\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x90""\n", "");
+                printf("%50s\xE2\x94\x82"" 1 \xE2\x94\x82""-\xE2\x94\x82"" Personalizada \xE2\x94\x82""\n", "");
+                printf("%50s\xE2\x94\x94\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x98"" \xE2\x94\x94\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x98""\n", "");
+                printf("%50s\xE2\x94\x8C\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x90"" \xE2\x94\x8C\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x90""\n", "");
+                printf("%50s\xE2\x94\x82"" 2 \xE2\x94\x82""-\xE2\x94\x82""    Pessoal    \xE2\x94\x82""\n", "");
+                printf("%50s\xE2\x94\x94\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x98"" \xE2\x94\x94\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x98""\n", "");
 
-                printf("\033[u");
+                printf(RESTAURA_CURSOR);
                 tipoHitorico = getchar();
                 if (tipoHitorico == '\n')
                     tipoHitorico = getchar();
                 else
                     limpaBuffer();
-                system("cls");
+                system(LIMPA_TELA);
             } while (tipoHitorico != '1' && tipoHitorico != '2');
 
             qtdHistorico = 0;
@@ -367,18 +409,17 @@ int main() {
                         ImprimeUsuarios(qtdUsuarios, NumUsuario, &voltarMenu);
 
                         if (voltarMenu) {
-                            
                             break;
                         }
 
-                        printf("\033[u");
+                        printf(RESTAURA_CURSOR);
 
                         NumUsuario = getchar();
                         if (NumUsuario == '\n')
                             NumUsuario = getchar();
                         else
                             limpaBuffer();
-                        system("cls");
+                        system(LIMPA_TELA);
 
                         if (NumUsuario == 'V' || NumUsuario == 'v') {
                             voltarMenu = 1;
@@ -402,7 +443,7 @@ int main() {
                 f = fopen(NomeArquivo, "rb");
                 if (f == NULL) {
                     printf("\n\n\n\n\n\n\n\n\n\n%37s", "");
-                    printf("Erro: O jogador não possui historico de partida.\n\n\n");
+                    printf("Erro: O jogador n\xC3\xA3""o possui hist\xC3\xB3""rico de partida.\n\n\n");
                 } else {
                     qtdPartidas = 0;
                     while (fread(&Jogadores, sizeof(Historco), 1, f) == 1) {
@@ -416,32 +457,22 @@ int main() {
 
                             if (i == qtdPartidas - 1 && !qtdHistorico) {
                                 printf("\n\n\n\n\n\n\n\n\n\n%37s", "");
-                                printf("Erro: Os jogadores não possui historico de partida.\n\n\n");
+                                printf("Erro: Os jogadores n\xC3\xA3""o possuem hist\xC3\xB3""rico de partida.\n\n\n");
                             }
                             continue;
                         }
                         qtdHistorico++;
                         tam = strlen(HistoricoUsuario[0]);
 
-                        setlocale(LC_ALL, "C");
-                        printf("%50sÚÄÄÄÄÄÄÄÄÄÄÄÂ\033[s\n", "");
-                        printf("%50s³ %*s%s%s%*s\033[0m ³\n", "", (tam % 2) ? (9 - tam) / 2 : (9 - tam) / 2 + 1, "", (!strcmp(HistoricoUsuario[0], Jogadores.vencedor)) ? ((Jogadores.vez[0] == 'X') ? "\033[91m" : "\033[94m") : ((Jogadores.vez[0] == 'X') ? "\033[94m" : "\033[91m"), HistoricoUsuario[0], (9 - tam) / 2, "");
-                        printf("%50sÃÄÄÄÄÄÄÄÄÄÄÄÅ\n", "");
-
-                        tam = strlen(HistoricoUsuario[1]);
-
-                        printf("\033[uÄÄÄÄÄÄÄÄÄÄÄ¿");
-                        printf("\033[u\033[1B %*s%s%s%*s\033[0m ³\n", (tam % 2) ? (9 - tam) / 2 : (9 - tam) / 2 + 1, "", (!strcmp(HistoricoUsuario[1], Jogadores.vencedor)) ? ((Jogadores.vez[0] == 'X') ? "\033[91m" : "\033[94m") : ((Jogadores.vez[0] == 'X') ? "\033[94m" : "\033[91m"), HistoricoUsuario[1], (9 - tam) / 2, "");
-                        printf("\033[u\033[2BÄÄÄÄÄÄÄÄÄÄÄ´\n");
-
-                        printf("%50s³ %5d%4s ³ %5d%4s ³\n", "", (!strcmp(HistoricoUsuario[0], Jogadores.vencedor)) ? Jogadores.placar[0] : Jogadores.placar[1], "", (!strcmp(HistoricoUsuario[1], Jogadores.vencedor)) ? Jogadores.placar[0] : Jogadores.placar[1], "");
-                        printf("%50sÀÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÙ\n", "");
+                        imprimeCartao(HistoricoUsuario[0], (!strcmp(HistoricoUsuario[0], Jogadores.vencedor)) ? ((Jogadores.vez[0] == 'X') ? "\033[91m" : "\033[94m") : ((Jogadores.vez[0] == 'X') ? "\033[94m" : "\033[91m"), HistoricoUsuario[1], (!strcmp(HistoricoUsuario[1], Jogadores.vencedor)) ? ((Jogadores.vez[0] == 'X') ? "\033[91m" : "\033[94m") : ((Jogadores.vez[0] == 'X') ? "\033[94m" : "\033[91m"),
+                                      (!strcmp(HistoricoUsuario[0], Jogadores.vencedor)) ? Jogadores.placar[0] : Jogadores.placar[1],
+                                      (!strcmp(HistoricoUsuario[1], Jogadores.vencedor)) ? Jogadores.placar[0] : Jogadores.placar[1]);
                     }
                     fclose(f);
                 }
                 printf("%39s", "");
-                system("pause");
-                system("cls");
+                pausa();
+                system(LIMPA_TELA);
 
             } else if (tipoHitorico == '2') {
                 do {
@@ -450,14 +481,14 @@ int main() {
                     if (voltarMenu)
                         break;
 
-                    printf("\033[u");
+                    printf(RESTAURA_CURSOR);
 
                     NumUsuario = getchar();
                     if (NumUsuario == '\n')
                         NumUsuario = getchar();
                     else
                         limpaBuffer();
-                    system("cls");
+                    system(LIMPA_TELA);
 
                     if (NumUsuario == 'V' || NumUsuario == 'v') {
                         voltarMenu = 1;
@@ -479,7 +510,7 @@ int main() {
                 f = fopen(NomeArquivo, "rb");
                 if (f == NULL) {
                     printf("\n\n\n\n\n\n\n\n\n\n%37s", "");
-                    printf("Erro: O jogador nao possui historico de partida.\n\n\n");
+                    printf("Erro: O jogador n\xC3\xA3""o possui hist\xC3\xB3""rico de partida.\n\n\n");
                 } else {
                     qtdPartidas = 0;
                     while (fread(&Jogadores, sizeof(Historco), 1, f) == 1) {
@@ -492,25 +523,15 @@ int main() {
 
                         tam = strlen(HistoricoUsuario[0]);
 
-                        setlocale(LC_ALL, "C");
-                        printf("%50sÚÄÄÄÄÄÄÄÄÄÄÄÂ\033[s\n", "");
-                        printf("%50s³ %*s%s%s%*s\033[0m ³\n", "", (tam % 2) ? (9 - tam) / 2 : (9 - tam) / 2 + 1, "", (!strcmp(HistoricoUsuario[0], Jogadores.vencedor)) ? ((Jogadores.vez[0] == 'X') ? "\033[91m" : "\033[94m") : ((Jogadores.vez[0] == 'X') ? "\033[94m" : "\033[91m"), HistoricoUsuario[0], (9 - tam) / 2, "");
-                        printf("%50sÃÄÄÄÄÄÄÄÄÄÄÄÅ\n", "");
-
-                        tam = strlen(HistoricoUsuario[1]);
-
-                        printf("\033[uÄÄÄÄÄÄÄÄÄÄÄ¿");
-                        printf("\033[u\033[1B %*s%s%s%*s\033[0m ³\n", (tam % 2) ? (9 - tam) / 2 : (9 - tam) / 2 + 1, "", (!strcmp(HistoricoUsuario[1], Jogadores.vencedor)) ? ((Jogadores.vez[0] == 'X') ? "\033[91m" : "\033[94m") : ((Jogadores.vez[0] == 'X') ? "\033[94m" : "\033[91m"), HistoricoUsuario[1], (9 - tam) / 2, "");
-                        printf("\033[u\033[2BÄÄÄÄÄÄÄÄÄÄÄ´\n");
-
-                        printf("%50s³ %5d%4s ³ %5d%4s ³\n", "", (!strcmp(HistoricoUsuario[0], Jogadores.vencedor)) ? Jogadores.placar[0] : Jogadores.placar[1], "", (!strcmp(HistoricoUsuario[1], Jogadores.vencedor)) ? Jogadores.placar[0] : Jogadores.placar[1], "");
-                        printf("%50sÀÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÙ\n", "");
+                        imprimeCartao(HistoricoUsuario[0], (!strcmp(HistoricoUsuario[0], Jogadores.vencedor)) ? ((Jogadores.vez[0] == 'X') ? "\033[91m" : "\033[94m") : ((Jogadores.vez[0] == 'X') ? "\033[94m" : "\033[91m"), HistoricoUsuario[1], (!strcmp(HistoricoUsuario[1], Jogadores.vencedor)) ? ((Jogadores.vez[0] == 'X') ? "\033[91m" : "\033[94m") : ((Jogadores.vez[0] == 'X') ? "\033[94m" : "\033[91m"),
+                                      (!strcmp(HistoricoUsuario[0], Jogadores.vencedor)) ? Jogadores.placar[0] : Jogadores.placar[1],
+                                      (!strcmp(HistoricoUsuario[1], Jogadores.vencedor)) ? Jogadores.placar[0] : Jogadores.placar[1]);
                     }
                     fclose(f);
                 }
                 printf("%39s", "");
-                system("pause");
-                system("cls");
+                pausa();
+                system(LIMPA_TELA);
             }
         }
     }
