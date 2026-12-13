@@ -19,10 +19,10 @@ typedef struct Historco Historco;
 int main() {
     srand(time(NULL));
     setlocale(LC_ALL, "Portuguese");
-    system("if not exist \"dados\\partida\" mkdir \"Cdados\\partida\"");
+    system("if not exist \"dados\\partida\" mkdir \"dados\\partida\"");
     
 
-    char vez, posicao, novamente, VezJogador1, NumUsuario, c, MelhorDe, tipoHitorico;
+    char vez, posicao, novamente, VezJogador1, NumUsuario, c, MelhorDe, tipoHitorico, JaExiste=0;
     char usuario[10], jogadores[3][10], velha[9], HistoricoUsuario[2][10];
     char ptsX = 0, ptsO = 0, qtdUsuarios = 0;
     char menu = '1';
@@ -317,6 +317,9 @@ int main() {
             do {
                 if (strlen(NovoJogador) > 9)
                     printf("%42sO nome deve ter menos de 9 caractes!\n", "");
+                if(JaExiste)
+                	printf("%42sJa existe um jogador com esse nome!\n", "");
+                JaExiste=0;
                 printf("%46sDigite o nome do novo usuário\n\n", "");
                 printf("%55s", "");
                 fgets(NovoJogador, sizeof(NovoJogador), stdin);
@@ -325,14 +328,26 @@ int main() {
 
                 if (strlen(NovoJogador) > sizeof(NovoJogador))
                     limpaBuffer();
-                system("cls");
-            } while (strlen(NovoJogador) > 9 || strlen(NovoJogador) == 0);
-
-            f = fopen("dados/usuarios.txt", "a+");
-            if (f != NULL) {
-                fprintf(f, "%s\n", NovoJogador);
+                    
+                f = fopen("dados/usuarios.txt", "r");
+                if (f != NULL) {
+                    for (k = 0; k < qtdUsuarios; k++){
+                    	fscanf(f, "%s", jogadores[2]);
+                    	if(!stricmp(NovoJogador, jogadores[2])){
+                    		JaExiste=1;
+                    		break;
+						}
+					}
+                }
                 fclose(f);
-            }
+                system("cls");
+            } while (strlen(NovoJogador) > 9 || strlen(NovoJogador) == 0 || JaExiste);
+            
+            f = fopen("dados/usuarios.txt", "a+");
+            	if (f != NULL) {
+             	   fprintf(f, "%s\n", NovoJogador);
+             	   fclose(f);
+            	}
 
         } else if (menu == '3') {
             tipoHitorico = '1';
