@@ -19,6 +19,7 @@ typedef struct Historco Historco;
 int main() {
     srand(time(NULL));
     setlocale(LC_ALL, "Portuguese");
+    system("mkdir dados\\partida");
 
     char vez, posicao, novamente, VezJogador1, NumUsuario, c, MelhorDe, tipoHitorico;
     char usuario[10], jogadores[3][10], velha[9], HistoricoUsuario[2][10];
@@ -499,7 +500,7 @@ int main() {
 
                         tam = strlen(HistoricoUsuario[1]);
 
-                        printf("\033[uÄÄÄÄÄÄÄÄÄÄÄ¿");
+                        printf("\033[uÄÄÄÄÄÄÄÄÄÄÄ¿");	
                         printf("\033[u\033[1B %*s%s%s%*s\033[0m ³\n", (tam % 2) ? (9 - tam) / 2 : (9 - tam) / 2 + 1, "", (!strcmp(HistoricoUsuario[1], Jogadores.vencedor)) ? ((Jogadores.vez[0] == 'X') ? "\033[91m" : "\033[94m") : ((Jogadores.vez[0] == 'X') ? "\033[94m" : "\033[91m"), HistoricoUsuario[1], (9 - tam) / 2, "");
                         printf("\033[u\033[2BÄÄÄÄÄÄÄÄÄÄÄ´\n");
 
