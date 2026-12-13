@@ -19,7 +19,8 @@ typedef struct Historco Historco;
 int main() {
     srand(time(NULL));
     setlocale(LC_ALL, "Portuguese");
-    system("mkdir dados\\partida");
+    system("if not exist \"dados\\partida\" mkdir \"Cdados\\partida\"");
+    
 
     char vez, posicao, novamente, VezJogador1, NumUsuario, c, MelhorDe, tipoHitorico;
     char usuario[10], jogadores[3][10], velha[9], HistoricoUsuario[2][10];
