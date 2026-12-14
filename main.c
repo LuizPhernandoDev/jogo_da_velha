@@ -22,7 +22,7 @@ int main() {
     system("if not exist \"dados\\partida\" mkdir \"dados\\partida\"");
     
 
-    char vez, posicao, novamente, VezJogador1, NumUsuario, c, MelhorDe, tipoHitorico, JaExiste=0, pagina=0;
+    char vez, posicao, novamente, VezJogador1, NumUsuario, c, MelhorDe, tipoHitorico, JaExiste=0, pagina=0, alx;
     char usuario[10], jogadores[3][10], velha[9], HistoricoUsuario[2][10];
     char ptsX = 0, ptsO = 0, qtdUsuarios = 0;
     char menu = '1';
@@ -63,26 +63,27 @@ int main() {
                 		
                 		printf("\033[u");
 
-	                    NumUsuario = getchar();
-	                    if (NumUsuario == '\n')
-	                        NumUsuario = getchar();
+	                    alx = getchar();
+	                    if (alx == '\n')
+	                        alx = getchar();
 	                    else
 	                        limpaBuffer();
 	
 	                    system("cls");
                     
-                    	if (NumUsuario=='v' || NumUsuario=='V')
+                    	if (alx=='v' || alx=='V')
                         	break;
-                    	else if(NumUsuario=='<')
+                    	else if(alx=='<')
                     		pagina--;
-                    	else if(NumUsuario=='>')
+                    	else if(alx=='>')
                     		pagina++;
-					}while(NumUsuario=='>' || NumUsuario=='<');
+					}while(alx=='>' || alx=='<');
 					
-                    if (NumUsuario == 'V' || NumUsuario == 'v') {
+                    if (alx == 'V' || alx == 'v') {
                         voltarMenu = 1;
                         break;
                     }
+                    NumUsuario=alx;
                 } while (!(NumUsuario >= '1' && NumUsuario <= qtdUsuarios + 48) || (j == 1 && NumUsuario - 48 == k));
 
                 if (voltarMenu) break;
@@ -388,27 +389,34 @@ int main() {
             if (tipoHitorico == '1') {
                 for (int j = 0; j < 2; j++) {
                     do {
-                        ImprimeUsuarios(qtdUsuarios, NumUsuario, &voltarMenu, pagina);
+                        pagina=0;
+                	do{
+                		ImprimeUsuarios(qtdUsuarios, NumUsuario, &voltarMenu, pagina);
+                		
+                		printf("\033[u");
 
-                        if (voltarMenu) {
-                            
-                            break;
-                        }
-
-                        printf("\033[u");
-
-                        NumUsuario = getchar();
-                        if (NumUsuario == '\n')
-                            NumUsuario = getchar();
-                        else
-                            limpaBuffer();
-                        system("cls");
-
-                        if (NumUsuario == 'V' || NumUsuario == 'v') {
-                            voltarMenu = 1;
-                            break;
-                        }
-                    } while (!(NumUsuario >= '1' && NumUsuario <= qtdUsuarios + 48) || (j == 1 && NumUsuario - 48 == k));
+	                    alx = getchar();
+	                    if (alx == '\n')
+	                        alx = getchar();
+	                    else
+	                        limpaBuffer();
+	
+	                    system("cls");
+                    
+                    	if (alx=='v' || alx=='V')
+                        	break;
+                    	else if(alx=='<')
+                    		pagina--;
+                    	else if(alx=='>')
+                    		pagina++;
+					}while(alx=='>' || alx=='<');
+					
+                    if (alx == 'V' || alx == 'v') {
+                        voltarMenu = 1;
+                        break;
+                    }
+                    NumUsuario=alx;
+                } while (!(NumUsuario >= '1' && NumUsuario <= qtdUsuarios + 48) || (j == 1 && NumUsuario - 48 == k));
 
                     if (voltarMenu) break;
 
@@ -469,25 +477,34 @@ int main() {
 
             } else if (tipoHitorico == '2') {
                 do {
-                    ImprimeUsuarios(qtdUsuarios, NumUsuario, &voltarMenu, pagina);
+                    pagina=0;
+                	do{
+                		ImprimeUsuarios(qtdUsuarios, NumUsuario, &voltarMenu, pagina);
+                		
+                		printf("\033[u");
 
-                    if (voltarMenu)
-                        break;
-
-                    printf("\033[u");
-
-                    NumUsuario = getchar();
-                    if (NumUsuario == '\n')
-                        NumUsuario = getchar();
-                    else
-                        limpaBuffer();
-                    system("cls");
-
-                    if (NumUsuario == 'V' || NumUsuario == 'v') {
+	                    alx = getchar();
+	                    if (alx == '\n')
+	                        alx = getchar();
+	                    else
+	                        limpaBuffer();
+	
+	                    system("cls");
+                    
+                    	if (alx=='v' || alx=='V')
+                        	break;
+                    	else if(alx=='<')
+                    		pagina--;
+                    	else if(alx=='>')
+                    		pagina++;
+					}while(alx=='>' || alx=='<');
+					
+                    if (alx == 'V' || alx == 'v') {
                         voltarMenu = 1;
                         break;
                     }
-                } while (!(NumUsuario >= '1' && NumUsuario <= qtdUsuarios + 48));
+                    NumUsuario=alx;
+                } while (!(NumUsuario >= '1' && NumUsuario <= qtdUsuarios + 48) || (j == 1 && NumUsuario - 48 == k));
 
                 if (voltarMenu) continue;
 

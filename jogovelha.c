@@ -21,13 +21,18 @@ void ImprimeUsuarios(char qtdUsuarios, char NumUsuario, int *NaoPode, char pagin
         *NaoPode=1;
 	}else{
     	printf("%43sEscolha um usuário disponivel: \033[s\n\n", "");
-		for(int i=pagina*5; i<qtdUsuarios && i<pagina+5; i++){
+    	if(pagina)
+			for(int k=0; k<pagina*5; k++)
+				fscanf(f, "%9s", usuario);
+		for(int i=pagina*5; i<qtdUsuarios && i<pagina*5+5; i++){
 			fscanf(f, "%9s", usuario);
 			
 			tam = strlen(usuario);
 			
-			if(NumUsuario-49==i)
+			if(NumUsuario-49==i){
 				continue;
+			}
+				
 			setlocale(LC_ALL, "C");
 			printf("%50sÚÄÄÄ¿ ÚÄÄÄÄÄÄÄÄÄÄÄ¿\n", "");
 			printf("%50s³ %d ³-³ %*s%s%*s ³\n", "",  i+1, (tam%2)?(9 - tam)/2:(9 - tam)/2+1, "", usuario, (9 - tam)/2, "");
