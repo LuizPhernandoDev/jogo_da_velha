@@ -1,6 +1,6 @@
 #include "jogovelha.h"
 
-void ImprimeUsuarios(char qtdUsuarios, char NumUsuario, int *NaoPode){
+void ImprimeUsuarios(char qtdUsuarios, char NumUsuario, int *NaoPode, char pagina){
 	char usuario[10];
 	int tam;
 	FILE *f = fopen("dados/usuarios.txt", "r");
@@ -21,7 +21,7 @@ void ImprimeUsuarios(char qtdUsuarios, char NumUsuario, int *NaoPode){
         *NaoPode=1;
 	}else{
     	printf("%43sEscolha um usuário disponivel: \033[s\n\n", "");
-		for(int i=0; i<qtdUsuarios; i++){
+		for(int i=pagina*5; i<qtdUsuarios && i<pagina+5; i++){
 			fscanf(f, "%9s", usuario);
 			
 			tam = strlen(usuario);
@@ -33,11 +33,22 @@ void ImprimeUsuarios(char qtdUsuarios, char NumUsuario, int *NaoPode){
 			printf("%50s³ %d ³-³ %*s%s%*s ³\n", "",  i+1, (tam%2)?(9 - tam)/2:(9 - tam)/2+1, "", usuario, (9 - tam)/2, "");
 			printf("%50sÀÄÄÄÙ ÀÄÄÄÄÄÄÄÄÄÄÄÙ\n", "");
 		}
+		if(pagina!=0){
+			printf("%50sÚÄÄÄ¿ ÚÄÄÄÄÄÄÄÄÄÄÄ¿\n", "");
+			printf("%50s³ < ³-³    Atras  ³\n", "");
+			printf("%50sÀÄÄÄÙ ÀÄÄÄÄÄÄÄÄÄÄÄÙ\n", "");
+		}
+			
 		printf("%50sÚÄÄÄ¿ ÚÄÄÄÄÄÄÄÄÄÄÄ¿\n", "");
 		printf("%50s³ V ³-³Voltar menu³\n", "");
 		printf("%50sÀÄÄÄÙ ÀÄÄÄÄÄÄÄÄÄÄÄÙ\n", "");
+		
+		if(qtdUsuarios>pagina*5+4){
+			printf("%50sÚÄÄÄ¿ ÚÄÄÄÄÄÄÄÄÄÄÄ¿\n", "");
+			printf("%50s³ > ³-³   Frente  ³\n", "");
+			printf("%50sÀÄÄÄÙ ÀÄÄÄÄÄÄÄÄÄÄÄÙ\n", "");
+		}
 		setlocale(LC_ALL, "Portuguese");
-		*NaoPode=0;
 	}
 	
 	fclose(f);

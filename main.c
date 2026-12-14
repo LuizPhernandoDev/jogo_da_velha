@@ -22,7 +22,7 @@ int main() {
     system("if not exist \"dados\\partida\" mkdir \"dados\\partida\"");
     
 
-    char vez, posicao, novamente, VezJogador1, NumUsuario, c, MelhorDe, tipoHitorico, JaExiste=0;
+    char vez, posicao, novamente, VezJogador1, NumUsuario, c, MelhorDe, tipoHitorico, JaExiste=0, pagina=0;
     char usuario[10], jogadores[3][10], velha[9], HistoricoUsuario[2][10];
     char ptsX = 0, ptsO = 0, qtdUsuarios = 0;
     char menu = '1';
@@ -57,21 +57,28 @@ int main() {
 
             for (j = 0; j < 2; j++) {
                 do {
-                    ImprimeUsuarios(qtdUsuarios, NumUsuario, &voltarMenu);
+                	pagina=0;
+                	do{
+                		ImprimeUsuarios(qtdUsuarios, NumUsuario, &voltarMenu, pagina);
+                		
+                		printf("\033[u");
 
-                    if (voltarMenu)
-                        break;
-
-                    printf("\033[u");
-
-                    NumUsuario = getchar();
-                    if (NumUsuario == '\n')
-                        NumUsuario = getchar();
-                    else
-                        limpaBuffer();
-
-                    system("cls");
-
+	                    NumUsuario = getchar();
+	                    if (NumUsuario == '\n')
+	                        NumUsuario = getchar();
+	                    else
+	                        limpaBuffer();
+	
+	                    system("cls");
+                    
+                    	if (NumUsuario=='v' || NumUsuario=='V')
+                        	break;
+                    	else if(NumUsuario=='<')
+                    		pagina--;
+                    	else if(NumUsuario=='>')
+                    		pagina++;
+					}while(NumUsuario=='>' || NumUsuario=='<');
+					
                     if (NumUsuario == 'V' || NumUsuario == 'v') {
                         voltarMenu = 1;
                         break;
@@ -381,7 +388,7 @@ int main() {
             if (tipoHitorico == '1') {
                 for (int j = 0; j < 2; j++) {
                     do {
-                        ImprimeUsuarios(qtdUsuarios, NumUsuario, &voltarMenu);
+                        ImprimeUsuarios(qtdUsuarios, NumUsuario, &voltarMenu, pagina);
 
                         if (voltarMenu) {
                             
@@ -462,7 +469,7 @@ int main() {
 
             } else if (tipoHitorico == '2') {
                 do {
-                    ImprimeUsuarios(qtdUsuarios, NumUsuario, &voltarMenu);
+                    ImprimeUsuarios(qtdUsuarios, NumUsuario, &voltarMenu, pagina);
 
                     if (voltarMenu)
                         break;

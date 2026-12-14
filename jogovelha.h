@@ -5,7 +5,7 @@
 #include <math.h>
 #include <time.h>
 
-void ImprimeUsuarios(char qtdUsuarios, char NumUsuario, int *NaoPode);
+void ImprimeUsuarios(char qtdUsuarios, char NumUsuario, int *NaoPode, char pagina);
 
 void EscolhaMenu(char *menu);
 
