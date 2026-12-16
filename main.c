@@ -60,7 +60,8 @@ int main() {
                 	pagina=0;
                 	do{
                 		ImprimeUsuarios(qtdUsuarios, NumUsuario, &voltarMenu, pagina);
-                		
+                		if(voltarMenu)
+                			break;
                 		printf("\033[u");
 
 	                    alx = getchar();
@@ -84,6 +85,7 @@ int main() {
                         break;
                     }
                     NumUsuario=alx;
+                    if (voltarMenu) break;
                 } while (!(NumUsuario >= '1' && NumUsuario <= qtdUsuarios + 48) || (j == 1 && NumUsuario - 48 == k));
 
                 if (voltarMenu) break;

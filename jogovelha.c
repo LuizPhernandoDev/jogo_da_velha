@@ -29,11 +29,15 @@ void ImprimeUsuarios(char qtdUsuarios, char NumUsuario, int *NaoPode, char pagin
 			
 			tam = strlen(usuario);
 			
+			setlocale(LC_ALL, "C");
+			
 			if(NumUsuario-49==i){
+				printf("%50sÚÄÄÄ¿ ÚÄÄÄÄÄÄÄÄÄÄÄ¿\n", "");
+				printf("%50s³ X ³-³Selecionado³\n", "");
+				printf("%50sÀÄÄÄÙ ÀÄÄÄÄÄÄÄÄÄÄÄÙ\n", "");
 				continue;
 			}
-				
-			setlocale(LC_ALL, "C");
+		
 			printf("%50sÚÄÄÄ¿ ÚÄÄÄÄÄÄÄÄÄÄÄ¿\n", "");
 			printf("%50s³ %d ³-³ %*s%s%*s ³\n", "",  i+1, (tam%2)?(9 - tam)/2:(9 - tam)/2+1, "", usuario, (9 - tam)/2, "");
 			printf("%50sÀÄÄÄÙ ÀÄÄÄÄÄÄÄÄÄÄÄÙ\n", "");
