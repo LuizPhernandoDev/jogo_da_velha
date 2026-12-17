@@ -5,6 +5,7 @@
 #include <math.h>
 #include <time.h>
 
+//deve ser feito um projeto para linkar corretamente os arquivos (utilizo o devc++)
 #include "jogovelha.h"
 
 struct Historco {
